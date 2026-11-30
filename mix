@@ -1,0 +1,114 @@
+#!/bin/bash
+
+# 精简启动器：仅保留 compose 相关命令
+
+WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPTS_DIR="$WORKDIR/scripts"
+NACOS_CONFIG_SCRIPT="$SCRIPTS_DIR/deploy/nacos-config.sh"
+
+show_help() {
+    cat << 'EOF'
+===============================
+Mix Web Demo - Compose Launcher
+===============================
+
+Usage: ./mix <COMMAND> [ARGS] ...
+
+Commands:
+  compose up                  - 导出 Nacos 配置并启动整套服务，启动完成后删除临时配置
+  compose down [services...]  - 停止并移除服务，默认保留数据卷
+  compose status              - 查看服务状态
+  compose logs <service>      - 查看指定服务日志
+  config export [services...] - 从 Nacos 导出四个服务的临时 env 文件
+  config clean [services...]  - 删除临时 env 文件
+  config status               - 查看 Nacos 中各服务配置是否存在
+  help                        - 显示帮助
+
+Examples:
+  ./mix compose up
+  ./mix compose status
+  ./mix compose logs spring
+  ./mix compose down
+  ./mix config status
+EOF
+}
+
+if [ $# -lt 1 ]; then
+    show_help
+    exit 0
+fi
+
+COMMAND="$1"
+
+# 四个服务的 env 文件平时不存在，compose 的任意子命令都要求它存在，执行前先按需导出
+ensure_config() {
+    [ -x "$NACOS_CONFIG_SCRIPT" ] || return 0
+    bash "$NACOS_CONFIG_SCRIPT" ensure || exit 1
+}
+
+case "$COMMAND" in
+    compose)
+        if [ $# -lt 2 ]; then
+            echo "用法: ./mix compose <up|down|status|logs> [service]"
+            exit 1
+        fi
+
+        if command -v docker-compose >/dev/null 2>&1; then
+            COMPOSE_CMD="docker-compose"
+        elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+            COMPOSE_CMD="docker compose"
+        else
+            echo "Error: docker-compose 或 Docker Compose CLI 未安装"
+            exit 1
+        fi
+
+        case "$2" in
+            up)
+                bash "$SCRIPTS_DIR/docker/docker-compose-up.sh"
+                ;;
+            down)
+                ensure_config
+                bash "$SCRIPTS_DIR/docker/docker-compose-down.sh" "${@:3}"
+                ;;
+            status)
+                ensure_config
+                $COMPOSE_CMD -f "$WORKDIR/docker-compose.yml" ps
+                ;;
+            logs)
+                if [ $# -le 2 ]; then
+                    echo "Error: compose logs requires a service name"
+                    exit 1
+                fi
+                ensure_config
+                $COMPOSE_CMD -f "$WORKDIR/docker-compose.yml" logs -f "$3"
+                ;;
+            help|--help|-h)
+                echo "docker-compose help: 使用 up/down/status/logs"
+                ;;
+            *)
+                echo "Unknown compose command: $2"
+                exit 1
+                ;;
+        esac
+        ;;
+    config)
+        if [ ! -x "$NACOS_CONFIG_SCRIPT" ]; then
+            echo "Error: 缺少 $NACOS_CONFIG_SCRIPT"
+            exit 1
+        fi
+        if [ $# -lt 2 ]; then
+            echo "用法: ./mix config <export|clean|status> [services...]"
+            exit 1
+        fi
+        bash "$NACOS_CONFIG_SCRIPT" "${@:2}"
+        ;;
+    help|--help|-h)
+        show_help
+        ;;
+    *)
+        echo "Unknown command: $COMMAND"
+        echo ""
+        show_help
+        exit 1
+        ;;
+esac

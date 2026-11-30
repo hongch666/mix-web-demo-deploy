@@ -1,0 +1,2571 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mix-web-demo API 文档</title>
+    <link rel="icon" type="image/png" href="/swagger-ui/favicon-32x32.png" />
+    <link rel="stylesheet" type="text/css" href="/swagger-ui/swagger-ui.css" />
+    <style>
+      :root {
+        /* 顶部导航实际高度，由脚本随换行同步，避免换行后侧边栏顶距错位 */
+        --navbar-h: 56px;
+      }
+
+      /* ============== 全局重置 ============== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: #f5f7fa;
+      }
+
+      /* ============== 顶部导航栏 ============== */
+      .swagger-navbar {
+        background: #fff;
+        color: #1e293b;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 1px solid #eef0f4;
+      }
+      .swagger-navbar .brand {
+        font-size: 18px;
+        font-weight: 700;
+        margin-right: 20px;
+        white-space: nowrap;
+        letter-spacing: 0.5px;
+        color: #1e293b;
+      }
+      .swagger-navbar .tab {
+        background: #f3f4f6;
+        color: #64748b;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 7px 16px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.25s ease;
+      }
+      .swagger-navbar .tab:hover {
+        color: #374151;
+        border-color: #d1d5db;
+        background: #e5e7eb;
+      }
+      .swagger-navbar .tab.active {
+        background: #3b82f6;
+        color: #fff;
+        border-color: #3b82f6;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+      }
+      .swagger-navbar .nav-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .swagger-navbar .menu-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        padding: 0;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .swagger-navbar .menu-toggle:hover {
+        background: #e5e7eb;
+        color: #374151;
+      }
+      .swagger-navbar .tab .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .swagger-navbar .tab .dot.loading {
+        background: #f59e0b;
+      }
+      .swagger-navbar .tab .dot.ok {
+        background: #22c55e;
+      }
+      .swagger-navbar .tab .dot.err {
+        background: #ef4444;
+      }
+      .swagger-navbar .mode-switch {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .swagger-navbar .mode-switch button {
+        background: #f9fafb;
+        border: none;
+        cursor: pointer;
+        padding: 7px 12px;
+        font-size: 13px;
+        color: #6b7280;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .swagger-navbar .mode-switch button.active {
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+      }
+      body[data-theme="dark"] .swagger-navbar .mode-switch {
+        border-color: #475569;
+      }
+      body[data-theme="dark"] .swagger-navbar .mode-switch button {
+        background: #334155;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-navbar .mode-switch button.active {
+        background: #3b82f6;
+        color: #f8fafc;
+      }
+      /* 右侧操作区整体作为一个 flex 项换行，避免按钮与令牌输入框被拆到不同行 */
+      .swagger-navbar .nav-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+        min-width: 0;
+      }
+      .swagger-navbar .token-area {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      /* 标签固定宽度：外部「网关 Token」与内部「内部令牌」字数不同，固定宽度后两种模式布局完全一致 */
+      .swagger-navbar .token-area label {
+        flex: 0 0 auto;
+        min-width: 6em;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6b7280;
+        white-space: nowrap;
+      }
+      .swagger-navbar .token-area input {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 6px 12px;
+        color: #1e293b;
+        font-size: 13px;
+        width: 320px;
+        min-width: 140px;
+        flex: 0 1 320px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .swagger-navbar .token-area input:focus {
+        border-color: #3b82f6;
+        background: #fff;
+      }
+      .swagger-navbar .token-area input::placeholder {
+        color: #9ca3af;
+      }
+      .swagger-navbar .token-area .token-status {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        transition: background 0.3s;
+      }
+      .swagger-navbar .token-area .token-status.empty {
+        background: #d1d5db;
+      }
+      .swagger-navbar .token-area .token-status.set {
+        background: #22c55e;
+        box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+      }
+      #swagger-ui {
+        min-height: calc(100vh - var(--navbar-h));
+        padding: 0;
+      }
+
+      /* ============== Swagger UI 内部样式覆盖 ============== */
+
+      /* —— 顶层 logo 区域隐藏 —— */
+      .swagger-ui .topbar {
+        display: none !important;
+      }
+
+      /* —— 隐藏 Schemes / Servers 选择器和底部 Schemas —— */
+      .swagger-ui .scheme-container,
+      .swagger-ui section.models {
+        display: none !important;
+      }
+
+      /* —— 信息区域（info）—— */
+      .swagger-ui .info {
+        margin: 30px 30px 20px !important;
+        background: #fff;
+        border-radius: 12px;
+        padding: 28px 32px !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      }
+      .swagger-ui .info .title {
+        font-size: 26px !important;
+        font-weight: 700 !important;
+        color: #1a1a2e !important;
+        font-family: inherit !important;
+      }
+      .swagger-ui .info .description {
+        color: #555 !important;
+        font-size: 14px !important;
+        margin-top: 8px !important;
+      }
+      .swagger-ui .info .version {
+        color: #888 !important;
+        font-size: 13px !important;
+      }
+      /* 隐藏 Base URL 和 spec 链接 */
+      .swagger-ui .info .base-url,
+      .swagger-ui .info a[href*=".json"] {
+        display: none !important;
+      }
+
+      /* —— 接口列表容器 —— */
+      .swagger-ui .wrapper {
+        max-width: none !important;
+        padding: 0 30px !important;
+      }
+
+      /* —— 按标签分组整体容器 —— */
+      .swagger-ui .opblock-tag-section {
+        background: #fff !important;
+        border-radius: 12px !important;
+        border: 1px solid #eef0f4 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+        margin: 12px 0 !important;
+        overflow: hidden !important;
+      }
+
+      /* —— 模块标题栏（Tag Header） —— */
+      .swagger-ui .opblock-tag {
+        background: #f8fafc !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 14px 20px !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-bottom: 1px solid #eef0f4 !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #1e293b !important;
+        font-family: inherit !important;
+        cursor: pointer !important;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+      }
+      .swagger-ui .opblock-tag:hover {
+        background: #f1f5f9 !important;
+        box-shadow: none !important;
+      }
+      .swagger-ui .opblock-tag small {
+        font-size: 13px !important;
+        color: #64748b !important;
+        font-weight: 400 !important;
+        margin-left: 12px !important;
+      }
+      .swagger-ui .opblock-tag .info-btn {
+        border-color: #d1d5db !important;
+      }
+
+      /* —— 模块标题旁的小竖条装饰（统一为深蓝灰色） —— */
+      .swagger-ui .opblock-tag::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 18px;
+        border-radius: 2px;
+        background: #4f46e5;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      /* —— 单个接口卡片（在模块容器内部） —— */
+      .swagger-ui .opblock {
+        border-radius: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        transition: background 0.15s;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock:last-of-type {
+        border-bottom: none !important;
+      }
+      .swagger-ui .opblock:hover {
+        background: #f8fafc !important;
+        box-shadow: none !important;
+      }
+      .swagger-ui .opblock.is-open {
+        background: #fafbfc !important;
+        box-shadow: none !important;
+      }
+
+      /* —— 头部摘要行 —— */
+      .swagger-ui .opblock .opblock-summary {
+        padding: 10px 16px !important;
+      }
+      .swagger-ui .opblock-summary-method {
+        border-radius: 4px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        padding: 4px 10px !important;
+        min-width: 60px !important;
+        text-align: center !important;
+        text-shadow: none !important;
+      }
+      .swagger-ui .opblock-summary-path {
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        color: #1f2937 !important;
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace !important;
+      }
+      .swagger-ui .opblock-summary-path a {
+        color: #1f2937 !important;
+      }
+      .swagger-ui .opblock-summary-description {
+        font-size: 13px !important;
+        color: #6b7280 !important;
+        font-family: inherit !important;
+      }
+
+      /* —— HTTP 方法颜色微调 —— */
+      .swagger-ui .opblock.opblock-get {
+        border-left: 4px solid #3b82f6 !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method {
+        background: #3b82f6 !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-post {
+        border-left: 4px solid #22c55e !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-post .opblock-summary-method {
+        background: #22c55e !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-put {
+        border-left: 4px solid #f59e0b !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-put .opblock-summary-method {
+        background: #f59e0b !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-delete {
+        border-left: 4px solid #ef4444 !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-delete .opblock-summary-method {
+        background: #ef4444 !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-patch {
+        border-left: 4px solid #8b5cf6 !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-patch .opblock-summary-method {
+        background: #8b5cf6 !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-head {
+        border-left: 4px solid #6b7280 !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-head .opblock-summary-method {
+        background: #6b7280 !important;
+        color: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-options {
+        border-left: 4px solid #06b6d4 !important;
+        background: #fff !important;
+      }
+      .swagger-ui .opblock.opblock-options .opblock-summary-method {
+        background: #06b6d4 !important;
+        color: #fff !important;
+      }
+
+      /* —— 展开区域 —— */
+      .swagger-ui .opblock-body {
+        padding: 0 16px 16px !important;
+      }
+      .swagger-ui .opblock-section-header {
+        background: #f9fafb !important;
+        border-radius: 6px !important;
+        padding: 10px 14px !important;
+        border: 1px solid #eef0f4 !important;
+        min-height: auto !important;
+      }
+      .swagger-ui .opblock-section-header h4 {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        color: #374151 !important;
+        font-family: inherit !important;
+      }
+      .swagger-ui .opblock-section-header .btn {
+        background: #f3f4f6 !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 4px !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+      }
+
+      /* —— 参数表格 —— */
+      .swagger-ui table thead tr td,
+      .swagger-ui table thead tr th {
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #6b7280 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border-bottom: 2px solid #e5e7eb !important;
+        padding: 8px 12px !important;
+      }
+      .swagger-ui table tbody tr td {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+      }
+      .swagger-ui .parameter__name {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: #1f2937 !important;
+        font-family: inherit !important;
+      }
+      .swagger-ui .parameter__type {
+        font-size: 12px !important;
+        color: #6b7280 !important;
+      }
+      .swagger-ui .parameter__extension,
+      .swagger-ui .parameter__in {
+        font-size: 11px !important;
+        color: #9ca3af !important;
+      }
+      .swagger-ui .model {
+        font-size: 13px !important;
+      }
+
+      /* —— 模型/Schema 区域 —— */
+      .swagger-ui section.models {
+        border: 1px solid #e5e7eb !important;
+        border-radius: 10px !important;
+        margin: 16px 0 !important;
+        background: #fff !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+      }
+      .swagger-ui section.models.is-open h4 {
+        border-bottom: 1px solid #e5e7eb !important;
+        padding: 14px 20px !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        font-family: inherit !important;
+      }
+      .swagger-ui section.models .model-container {
+        background: #f9fafb !important;
+        border-radius: 6px !important;
+        margin: 8px 12px !important;
+        border: 1px solid #eef0f4 !important;
+      }
+      .swagger-ui .model-box {
+        background: transparent !important;
+      }
+      .swagger-ui .model-title {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        font-family: inherit !important;
+      }
+
+      /* —— 响应示例 —— */
+      .swagger-ui .responses-inner h4,
+      .swagger-ui .responses-inner h5 {
+        font-family: inherit !important;
+        font-weight: 600 !important;
+      }
+      .swagger-ui .response-col_status {
+        font-weight: 600 !important;
+        font-size: 14px !important;
+      }
+      .swagger-ui .response-col_description {
+        font-size: 13px !important;
+      }
+      .swagger-ui .responses-inner .response-col_links {
+        font-size: 12px !important;
+      }
+      .swagger-ui .highlight-code {
+        border-radius: 6px !important;
+      }
+
+      /* —— 按钮样式 —— */
+      .swagger-ui .btn {
+        border-radius: 5px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        font-family: inherit !important;
+        transition: all 0.2s;
+      }
+      .swagger-ui .btn.execute {
+        background: #3b82f6 !important;
+        border-color: #3b82f6 !important;
+        color: #fff !important;
+        padding: 6px 20px !important;
+      }
+      .swagger-ui .btn.execute:hover {
+        background: #2563eb !important;
+        box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4) !important;
+      }
+      .swagger-ui .btn-clear {
+        color: #6b7280 !important;
+        border-color: #d1d5db !important;
+      }
+      .swagger-ui .btn-done {
+        color: #374151 !important;
+        border-color: #d1d5db !important;
+      }
+
+      /* —— 请求示例区域 —— */
+      .swagger-ui .curl-command {
+        border-radius: 6px !important;
+        background: #1e293b !important;
+      }
+      .swagger-ui .curl-command .title {
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        font-family: inherit !important;
+      }
+      .swagger-ui .curl-command pre {
+        font-size: 12px !important;
+      }
+
+      /* —— 微调响应界面 —— */
+      .swagger-ui .responses-wrapper {
+        border-radius: 6px !important;
+      }
+      .swagger-ui .response-controls {
+        padding: 8px 0 !important;
+      }
+
+      /* —— 滚动条 —— */
+      .swagger-ui ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .swagger-ui ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .swagger-ui ::-webkit-scrollbar-thumb {
+        background: #c4cbd5;
+        border-radius: 3px;
+      }
+      .swagger-ui ::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+
+      /* 主题切换按钮 */
+      .theme-toggle {
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        font-family: inherit;
+      }
+      .theme-toggle:hover {
+        background: #e5e7eb;
+        color: #374151;
+      }
+      body[data-theme="dark"] .theme-toggle {
+        background: #334155;
+        border-color: #475569;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .theme-toggle:hover {
+        background: #475569;
+        color: #cbd5e1;
+      }
+
+      /* Markdown 导出按钮 */
+      .export-md {
+        background: #2563eb;
+        border: 1px solid #2563eb;
+        border-radius: 6px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #fff;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        font-family: inherit;
+      }
+      .export-md:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+      }
+      .export-md:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      body[data-theme="dark"] .export-md {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: #f8fafc;
+      }
+      body[data-theme="dark"] .export-md:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+      }
+
+      /* —— 令牌校验入口按钮 —— */
+      .verify-toggle {
+        background: #7c3aed;
+        border: 1px solid #7c3aed;
+        border-radius: 6px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #fff;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .verify-toggle:hover {
+        background: #6d28d9;
+        border-color: #6d28d9;
+      }
+      body[data-theme="dark"] .verify-toggle {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: #f8fafc;
+      }
+      body[data-theme="dark"] .verify-toggle:hover {
+        background: #7c3aed;
+        border-color: #7c3aed;
+      }
+
+      /* —— 令牌校验抽屉面板 —— */
+      .verify-panel {
+        position: fixed;
+        top: var(--navbar-h);
+        right: 0;
+        width: 480px;
+        max-width: 100vw;
+        height: calc(100vh - var(--navbar-h));
+        height: calc(100dvh - var(--navbar-h));
+        background: #fff;
+        border-left: 1px solid #e5e7eb;
+        box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+        z-index: 60;
+        display: none;
+        flex-direction: column;
+      }
+      .verify-panel.open {
+        display: flex;
+      }
+      .verify-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .verify-panel-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+      .verify-panel-close {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: #94a3b8;
+        padding: 0 4px;
+        font-family: inherit;
+      }
+      .verify-panel-close:hover {
+        color: #475569;
+      }
+      .verify-panel-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 16px 20px 24px;
+      }
+      .verify-field {
+        margin-bottom: 14px;
+      }
+      .verify-field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 6px;
+      }
+      .verify-field input,
+      .verify-field select,
+      .verify-field textarea {
+        width: 100%;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 8px 10px;
+        color: #1e293b;
+        font-size: 13px;
+        outline: none;
+        font-family: inherit;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .verify-field input:focus,
+      .verify-field select:focus,
+      .verify-field textarea:focus {
+        border-color: #7c3aed;
+        background: #fff;
+      }
+      .verify-field textarea {
+        resize: vertical;
+        min-height: 64px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+      }
+      .verify-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .verify-preset {
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        color: #475569;
+        font-family: inherit;
+      }
+      .verify-preset:hover {
+        background: #ede9fe;
+        border-color: #c4b5fd;
+        color: #5b21b6;
+      }
+      .verify-headers-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .verify-header-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .verify-header-row input {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .verify-header-remove {
+        flex: 0 0 30px;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #ef4444;
+        font-size: 15px;
+        font-family: inherit;
+      }
+      .verify-header-remove:hover {
+        background: #fee2e2;
+      }
+      .verify-add-header {
+        background: transparent;
+        border: 1px dashed #c4b5fd;
+        border-radius: 6px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        color: #7c3aed;
+        font-family: inherit;
+      }
+      .verify-add-header:hover {
+        background: #f5f3ff;
+      }
+      .verify-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .verify-send {
+        flex: 1 1 auto;
+        background: #7c3aed;
+        border: 1px solid #7c3aed;
+        border-radius: 6px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #fff;
+        font-weight: 600;
+        font-family: inherit;
+      }
+      .verify-send:hover {
+        background: #6d28d9;
+      }
+      .verify-send:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .verify-clear {
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #475569;
+        font-family: inherit;
+      }
+      .verify-clear:hover {
+        background: #e5e7eb;
+      }
+      .verify-result {
+        margin-top: 18px;
+      }
+      .verify-result-status {
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .verify-result-status.ok {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .verify-result-status.warn {
+        background: #fef9c3;
+        color: #854d0e;
+      }
+      .verify-result-status.err {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .verify-result-subtitle {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        margin: 10px 0 4px;
+      }
+      .verify-result-pre {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: #334155;
+        white-space: pre-wrap;
+        word-break: break-all;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        max-height: 240px;
+        overflow-y: auto;
+      }
+      .verify-tip {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #94a3b8;
+        margin-top: 16px;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 12px;
+      }
+      .verify-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 55;
+        display: none;
+      }
+      .verify-backdrop.show {
+        display: block;
+      }
+      body[data-theme="dark"] .verify-panel {
+        background: #1e293b;
+        border-left-color: #334155;
+      }
+      body[data-theme="dark"] .verify-panel-header {
+        border-bottom-color: #334155;
+      }
+      body[data-theme="dark"] .verify-panel-title {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .verify-panel-close {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .verify-field-label,
+      body[data-theme="dark"] .verify-result-subtitle {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .verify-field input,
+      body[data-theme="dark"] .verify-field select,
+      body[data-theme="dark"] .verify-field textarea {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .verify-field input:focus,
+      body[data-theme="dark"] .verify-field select:focus,
+      body[data-theme="dark"] .verify-field textarea:focus {
+        background: #1e293b;
+        border-color: #8b5cf6;
+      }
+      body[data-theme="dark"] .verify-preset,
+      body[data-theme="dark"] .verify-header-remove,
+      body[data-theme="dark"] .verify-clear {
+        background: #334155;
+        border-color: #475569;
+        color: #cbd5e1;
+      }
+      body[data-theme="dark"] .verify-result-pre {
+        background: #0f172a;
+        border-color: #334155;
+        color: #cbd5e1;
+      }
+      body[data-theme="dark"] .verify-tip {
+        border-top-color: #334155;
+        color: #64748b;
+      }
+      @media (max-width: 768px) {
+        .verify-panel {
+          width: 100vw;
+          top: 0;
+          height: 100vh;
+          height: 100dvh;
+        }
+        .swagger-navbar .verify-toggle {
+          order: 2;
+          margin-left: 0;
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+      }
+
+      /* —— 应用主布局 (侧边栏 + 内容区) —— */
+      .app-layout {
+        display: flex;
+        min-height: calc(100vh - var(--navbar-h));
+      }
+
+      /* —— 左侧侧边栏 —— */
+      .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+        background: #f9fafb;
+        border-right: 1px solid #eef0f4;
+        overflow-y: auto;
+        position: sticky;
+        top: var(--navbar-h);
+        height: calc(100vh - var(--navbar-h));
+        padding: 20px 12px;
+        z-index: 10;
+        display: none;
+      }
+      .sidebar.visible {
+        display: block;
+      }
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 12px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 8px;
+      }
+      .sidebar-close {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        padding: 0;
+        background: #eef0f4;
+        border: none;
+        border-radius: 6px;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .sidebar-backdrop {
+        display: none;
+      }
+      .sidebar .sidebar-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 0;
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      .sidebar .tag-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 10px 12px;
+        margin: 2px 0;
+        font-size: 13px;
+        color: #374151;
+        cursor: pointer;
+        border: 1px solid transparent;
+        background: transparent;
+        text-align: left;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        border-radius: 8px;
+        line-height: 1.4;
+        gap: 8px;
+      }
+      .sidebar .tag-item:hover {
+        background: #fff;
+        border-color: #e5e7eb;
+        color: #1f2937;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      .sidebar .tag-item.active {
+        background: #fff;
+        border-color: #e0e7ff;
+        color: #4f46e5;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(79, 70, 229, 0.08);
+      }
+      .sidebar .tag-item .tag-indicator {
+        width: 3px;
+        height: 16px;
+        border-radius: 2px;
+        background: transparent;
+        flex-shrink: 0;
+        transition: background 0.2s;
+      }
+      .sidebar .tag-item.active .tag-indicator {
+        background: #4f46e5;
+      }
+      .sidebar .tag-item .tag-label {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sidebar .tag-item .tag-count {
+        flex-shrink: 0;
+        background: #e5e7eb;
+        color: #6b7280;
+        font-size: 11px;
+        padding: 0 8px;
+        border-radius: 10px;
+        line-height: 20px;
+        font-weight: 500;
+        min-width: 20px;
+        text-align: center;
+      }
+      .sidebar .tag-item.active .tag-count {
+        background: #eef2ff;
+        color: #4f46e5;
+      }
+
+      /* 侧边栏与内容区之间的装饰分隔 */
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        right: -1px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          #e5e7eb 8%,
+          #e5e7eb 92%,
+          transparent 100%
+        );
+      }
+
+      /* —— 主内容区 —— */
+      .main-content {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      /* 侧边栏可见时，模块容器的整体间距 */
+      .sidebar.visible + .main-content .swagger-ui .opblock-tag-section {
+        margin: 12px 24px !important;
+      }
+
+      /* 侧边栏可见时，wrapper 两侧间距 */
+      .sidebar.visible + .main-content .swagger-ui .wrapper {
+        padding: 0 !important;
+      }
+
+      /* 侧边栏可见时，Info 区域也保持统一间距 */
+      .sidebar.visible + .main-content .swagger-ui .info {
+        margin: 20px 24px 16px !important;
+      }
+
+      /* 侧边栏项悬浮时，对应的 opblock-tag 轻微高亮 */
+      .sidebar.visible + .main-content .swagger-ui .opblock-tag {
+        margin: 0 !important;
+      }
+      .sidebar.visible + .main-content .swagger-ui .opblock {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+
+      /* ============== 移动端适配 ============== */
+      @media (max-width: 768px) {
+        /* —— 顶部导航：紧凑换行，服务 Tab 横向滚动，不再吃掉半屏 —— */
+        .swagger-navbar {
+          padding: 8px 12px;
+          gap: 8px;
+          position: static;
+        }
+        body.has-sidebar .menu-toggle {
+          display: inline-flex;
+        }
+        /* 移动端拆开右侧操作区，让按钮、服务 Tab、令牌输入框各自按 order 独占整行 */
+        .swagger-navbar .nav-actions {
+          display: contents;
+        }
+        .swagger-navbar .brand {
+          font-size: 15px;
+          margin-right: 0;
+          flex: 1 1 auto;
+          width: auto;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .swagger-navbar .nav-tabs {
+          order: 3;
+          flex: 1 0 100%;
+          width: 100%;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          overflow-y: hidden;
+          padding-bottom: 2px;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+        .swagger-navbar .nav-tabs::-webkit-scrollbar {
+          display: none;
+        }
+        .swagger-navbar .nav-tabs .tab {
+          flex: 0 0 auto;
+          padding: 6px 12px;
+          white-space: nowrap;
+        }
+        .swagger-navbar .token-area {
+          order: 4;
+          flex: 1 0 100%;
+          margin-left: 0;
+          width: 100%;
+        }
+        .swagger-navbar .token-area input {
+          flex: 1 1 auto;
+          width: 100%;
+          /* 16px 以上避免 iOS 聚焦输入框时自动放大页面 */
+          font-size: 16px;
+        }
+        .swagger-navbar .mode-switch {
+          order: 3;
+          margin-left: 0;
+        }
+        .swagger-navbar .mode-switch button {
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        .swagger-navbar .export-md,
+        .swagger-navbar .theme-toggle {
+          order: 2;
+          margin-left: 0;
+          padding: 6px 10px;
+          font-size: 12px;
+          line-height: 1.4;
+          white-space: nowrap;
+        }
+        .swagger-navbar .theme-toggle {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 32px;
+          padding: 6px 8px;
+        }
+
+        /* —— 退出桌面布局的侧边栏，改为可滑出的抽屉 —— */
+        .sidebar.visible {
+          display: block;
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          height: 100vh;
+          height: 100dvh;
+          width: 82vw;
+          max-width: 320px;
+          padding: 16px 12px;
+          padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+          box-shadow: 4px 0 18px rgba(15, 23, 42, 0.18);
+          transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          z-index: 200;
+        }
+        .sidebar.visible.mobile-open {
+          transform: translateX(0);
+        }
+        .sidebar.visible .sidebar-close {
+          display: inline-flex;
+        }
+        .sidebar-backdrop.show {
+          display: block;
+          position: fixed;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          background: rgba(15, 23, 42, 0.45);
+          z-index: 150;
+        }
+        body.drawer-open {
+          overflow: hidden;
+        }
+
+        /* —— 内容区间距 —— */
+        .main-content {
+          overflow: visible;
+        }
+        .swagger-ui .info {
+          margin: 16px 12px !important;
+          padding: 20px !important;
+        }
+        .swagger-ui .wrapper {
+          padding: 0 12px !important;
+        }
+        .sidebar.visible + .main-content .swagger-ui .info {
+          margin: 12px 12px !important;
+        }
+        .sidebar.visible + .main-content .swagger-ui .wrapper {
+          padding: 0 !important;
+        }
+        .sidebar.visible + .main-content .swagger-ui .opblock-tag-section {
+          margin: 10px 12px !important;
+        }
+
+        /* —— 参数表格、代码块：横向滚动或自动换行，避免被裁切 —— */
+        .swagger-ui .opblock-body,
+        .swagger-ui .markdown {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .swagger-ui .parameters,
+        .swagger-ui .responses-table {
+          min-width: 460px;
+        }
+        .swagger-ui pre,
+        .swagger-ui .highlight-code pre,
+        .swagger-ui .markdown pre {
+          white-space: pre-wrap;
+          word-break: break-word;
+          overflow-wrap: anywhere;
+        }
+        .swagger-ui .opblock-summary-path {
+          word-break: break-all;
+        }
+      }
+
+      /* —— 小屏手机竖屏 —— */
+      @media (max-width: 480px) {
+        .swagger-navbar .brand {
+          font-size: 14px;
+        }
+        .swagger-navbar .export-md,
+        .swagger-navbar .theme-toggle {
+          padding: 6px 8px;
+          font-size: 11px;
+        }
+        .swagger-ui .info {
+          margin: 12px 8px !important;
+          padding: 16px !important;
+        }
+        .swagger-ui .info .title {
+          font-size: 20px !important;
+        }
+        .swagger-ui .wrapper {
+          padding: 0 8px !important;
+        }
+        .sidebar.visible + .main-content .swagger-ui .info {
+          margin: 12px 8px !important;
+        }
+        .sidebar.visible + .main-content .swagger-ui .opblock-tag-section {
+          margin: 8px 8px !important;
+        }
+        .swagger-ui .opblock-tag {
+          padding: 12px !important;
+          font-size: 15px !important;
+        }
+        .swagger-ui .opblock .opblock-summary {
+          padding: 8px 10px !important;
+        }
+        .swagger-ui .opblock-summary-method {
+          min-width: 0 !important;
+          padding: 3px 7px !important;
+          font-size: 11px !important;
+        }
+        .swagger-ui .opblock-body {
+          padding: 0 10px 12px !important;
+        }
+        .swagger-ui .parameters,
+        .swagger-ui .responses-table {
+          min-width: 400px;
+        }
+      }
+
+      /* ============== 深色模式覆盖 ============== */
+      body[data-theme="dark"] {
+        background: #0f172a;
+      }
+      body[data-theme="dark"] .swagger-navbar {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-bottom-color: #334155;
+      }
+      body[data-theme="dark"] .swagger-navbar .brand {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-navbar .tab {
+        background: #334155;
+        color: #94a3b8;
+        border-color: #475569;
+      }
+      body[data-theme="dark"] .swagger-navbar .tab:hover {
+        background: #475569;
+        color: #cbd5e1;
+        border-color: #64748b;
+      }
+      body[data-theme="dark"] .swagger-navbar .tab.active {
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+      }
+      body[data-theme="dark"] .swagger-navbar .token-area label {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-navbar .token-area input {
+        background: #334155;
+        border-color: #475569;
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-navbar .token-area input:focus {
+        background: #1e293b;
+      }
+      body[data-theme="dark"] .swagger-navbar .token-area input::placeholder {
+        color: #64748b;
+      }
+      body[data-theme="dark"] .swagger-navbar .token-area .token-status.empty {
+        background: #475569;
+      }
+
+      body[data-theme="dark"] .sidebar {
+        background: #1e293b;
+        border-right-color: #334155;
+      }
+      body[data-theme="dark"] .sidebar::after {
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          #334155 8%,
+          #334155 92%,
+          transparent 100%
+        );
+      }
+      body[data-theme="dark"] .sidebar .sidebar-title {
+        color: #64748b;
+        border-bottom-color: #334155;
+      }
+      body[data-theme="dark"] .sidebar .tag-item {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .sidebar .tag-item:hover {
+        background: #334155;
+        border-color: #475569;
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .sidebar .tag-item.active {
+        background: #1e293b;
+        border-color: #4f46e5;
+        color: #818cf8;
+      }
+      body[data-theme="dark"] .sidebar .tag-item.active .tag-indicator {
+        background: #818cf8;
+      }
+      body[data-theme="dark"] .sidebar .tag-item .tag-count {
+        background: #475569;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .sidebar .tag-item.active .tag-count {
+        background: #312e81;
+        color: #818cf8;
+      }
+      body[data-theme="dark"] .sidebar-header {
+        border-bottom-color: #334155;
+      }
+      body[data-theme="dark"] .sidebar-close {
+        background: #334155;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-navbar .menu-toggle {
+        background: #334155;
+        border-color: #475569;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-navbar .menu-toggle:hover {
+        background: #475569;
+        color: #cbd5e1;
+      }
+
+      body[data-theme="dark"] .swagger-ui {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .info {
+        background: #1e293b !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+      }
+      body[data-theme="dark"] .swagger-ui .info .title {
+        color: #f1f5f9 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .info .description {
+        color: #94a3b8 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .info .version {
+        color: #64748b !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .opblock-tag-section {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-tag {
+        background: #0f172a !important;
+        border-bottom-color: #334155 !important;
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-tag:hover {
+        background: #1e293b !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-tag small {
+        color: #94a3b8 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-tag .info-btn {
+        border-color: #475569 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .opblock {
+        background: #1e293b !important;
+        border-bottom-color: #334155 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock:hover {
+        background: #334155 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock.is-open {
+        background: #1e293b !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-summary-path {
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-summary-path a {
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-summary-description {
+        color: #94a3b8 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .opblock-section-header {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-section-header h4 {
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-section-header .btn {
+        background: #334155 !important;
+        border-color: #475569 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui table thead tr td,
+      body[data-theme="dark"] .swagger-ui table thead tr th {
+        color: #64748b !important;
+        border-bottom-color: #334155 !important;
+      }
+      body[data-theme="dark"] .swagger-ui table tbody tr td {
+        border-bottom-color: #334155 !important;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .parameter__name {
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .parameter__type {
+        color: #94a3b8 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .parameter__extension,
+      body[data-theme="dark"] .swagger-ui .parameter__in {
+        color: #64748b !important;
+      }
+      body[data-theme="dark"] .swagger-ui .model {
+        color: #94a3b8 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui section.models {
+        border-color: #334155 !important;
+        background: #1e293b !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+      }
+      body[data-theme="dark"] .swagger-ui section.models.is-open h4 {
+        border-bottom-color: #334155 !important;
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui section.models .model-container {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .model-title {
+        color: #e2e8f0 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .btn-clear {
+        color: #94a3b8 !important;
+        border-color: #475569 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .btn-done {
+        color: #e2e8f0 !important;
+        border-color: #475569 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .curl-command {
+        background: #0f172a !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui .response-col_status {
+        color: #e2e8f0 !important;
+      }
+      body[data-theme="dark"] .swagger-ui .response-col_description {
+        color: #94a3b8 !important;
+      }
+
+      body[data-theme="dark"] .swagger-ui ::-webkit-scrollbar-thumb {
+        background: #475569;
+      }
+      body[data-theme="dark"] .swagger-ui ::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+
+      body[data-theme="dark"] .swagger-ui .prop-format {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .prop-type {
+        color: #60a5fa;
+      }
+      body[data-theme="dark"] .swagger-ui .markdown p,
+      body[data-theme="dark"] .swagger-ui .markdown li,
+      body[data-theme="dark"] .swagger-ui .markdown td,
+      body[data-theme="dark"] .swagger-ui .markdown th {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .markdown h1,
+      body[data-theme="dark"] .swagger-ui .markdown h2,
+      body[data-theme="dark"] .swagger-ui .markdown h3,
+      body[data-theme="dark"] .swagger-ui .markdown h4 {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .markdown code {
+        background: #334155;
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .markdown pre {
+        background: #0f172a;
+      }
+      body[data-theme="dark"] .swagger-ui .model-box {
+        background: transparent !important;
+      }
+      body[data-theme="dark"] .swagger-ui .responses-inner h4,
+      body[data-theme="dark"] .swagger-ui .responses-inner h5 {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .tab {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .tab.active {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .loading-container {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .errors-wrapper {
+        background: #1e293b;
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .errors-wrapper .errors h4 {
+        color: #e2e8f0;
+      }
+      body[data-theme="dark"] .swagger-ui .response-content-type {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .response-content-type label {
+        color: #64748b;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-body .opblock-description-wrapper p {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .opblock-body .opblock-external-docs-wrapper {
+        color: #94a3b8;
+      }
+      body[data-theme="dark"] .swagger-ui .scheme-container {
+        display: none !important;
+      }
+
+      /* 深色模式移动端适配 */
+      @media (max-width: 768px) {
+        body[data-theme="dark"] .swagger-ui .info {
+          background: #1e293b !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 自定义顶部 Tab 导航 -->
+    <div class="swagger-navbar">
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="打开模块列表"
+        aria-controls="sidebar"
+        aria-expanded="false">
+        &#x2630;
+      </button>
+      <span class="brand">Swagger 文档</span>
+      <div class="nav-tabs">
+        <button
+          class="tab active"
+          data-url="/swagger/spring.json"
+          data-name="Spring 服务">
+          <span class="dot ok"></span>Spring 服务
+        </button>
+        <button
+          class="tab"
+          data-url="/swagger/gozero.json"
+          data-name="GoZero 服务">
+          <span class="dot ok"></span>GoZero 服务
+        </button>
+        <button
+          class="tab"
+          data-url="/swagger/nestjs.json"
+          data-name="NestJS 服务">
+          <span class="dot ok"></span>NestJS 服务
+        </button>
+        <button
+          class="tab"
+          data-url="/swagger/fastapi.json"
+          data-name="FastAPI 服务">
+          <span class="dot ok"></span>FastAPI 服务
+        </button>
+      </div>
+      <div class="mode-switch" id="modeSwitch" title="外部模式走网关地址，内部模式直连 localhost 对应服务端口（配合 ./mix dev seq 使用）">
+        <button type="button" class="active" data-mode="external">外部接口</button>
+        <button type="button" data-mode="internal">内部接口</button>
+      </div>
+      <div class="nav-actions">
+        <div class="token-area">
+          <label id="tokenLabel">网关 Token</label>
+          <input
+            type="text"
+            id="tokenInput"
+            placeholder="粘贴 ./mix token 生成的令牌后回车" />
+          <span class="token-status empty" id="tokenStatus"></span>
+        </div>
+        <button
+          class="export-md"
+          id="exportMd"
+          title="按当前加载的 OpenAPI 规范实时导出 Markdown 文档">
+          导出 Markdown
+        </button>
+        <button
+          class="verify-toggle"
+          id="verifyToggle"
+          title="打开令牌校验面板，可自定义请求地址与请求头">
+          令牌校验
+        </button>
+        <button class="theme-toggle" id="themeToggle" title="切换主题">&#x263E;</button>
+      </div>
+    </div>
+
+    <div class="verify-backdrop" id="verifyBackdrop"></div>
+    <div class="verify-panel" id="verifyPanel" role="dialog" aria-label="令牌校验">
+      <div class="verify-panel-header">
+        <span class="verify-panel-title">令牌校验</span>
+        <button class="verify-panel-close" id="verifyClose" type="button" aria-label="关闭令牌校验面板">
+          &#x2715;
+        </button>
+      </div>
+      <div class="verify-panel-body">
+        <div class="verify-presets">
+          <button class="verify-preset" type="button" data-preset="gateway-token">网关令牌校验</button>
+          <button class="verify-preset" type="button" data-preset="internal-token">内部令牌校验</button>
+          <button class="verify-preset" type="button" data-preset="health">网关存活探针</button>
+        </div>
+
+        <div class="verify-field">
+          <label class="verify-field-label" for="verifyMethod">请求方法</label>
+          <select id="verifyMethod">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>PATCH</option>
+            <option>DELETE</option>
+          </select>
+        </div>
+        <div class="verify-field">
+          <label class="verify-field-label" for="verifyUrl">请求地址</label>
+          <input
+            type="text"
+            id="verifyUrl"
+            value="/test/spring"
+            placeholder="相对路径或完整 URL" />
+        </div>
+
+        <div class="verify-headers-title">
+          <span class="verify-field-label">请求头</span>
+          <button class="verify-add-header" id="verifyAddHeader" type="button">+ 添加请求头</button>
+        </div>
+        <div id="verifyHeaderList"></div>
+
+        <div class="verify-field">
+          <label class="verify-field-label" for="verifyBody">请求体（可选，非 GET 时发送）</label>
+          <textarea id="verifyBody" placeholder='{"key": "value"}'></textarea>
+        </div>
+
+        <div class="verify-actions">
+          <button class="verify-send" id="verifySend" type="button">发送校验</button>
+          <button class="verify-clear" id="verifyClear" type="button">清空结果</button>
+        </div>
+
+        <div class="verify-result" id="verifyResult" style="display: none">
+          <div class="verify-result-status" id="verifyStatus"></div>
+          <div class="verify-result-subtitle">响应头</div>
+          <pre class="verify-result-pre" id="verifyRespHeaders"></pre>
+          <div class="verify-result-subtitle">响应体</div>
+          <pre class="verify-result-pre" id="verifyRespBody"></pre>
+        </div>
+
+        <div class="verify-tip">
+          相对路径发往当前网关，完整 URL 则直连目标地址。网关令牌校验用
+          <code>Authorization: Bearer &lt;token&gt;</code>；内部令牌用
+          <code>X-Internal-Token: Bearer &lt;token&gt;</code>，且没有独立校验接口，用受保护接口的
+          200 / 401 判断有效性。内部接口在网关黑名单中被拦截，调试时需切到「内部接口」模式
+          （localhost + 服务端口，配合 ./mix dev seq 使用）或在此处直接填写 localhost 地址。
+          改动地址或请求头后直接重新发送即可，无需改动仓库文件或重新生成文档。
+        </div>
+      </div>
+    </div>
+    <div class="app-layout">
+      <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title">模块列表</div>
+          <button
+            class="sidebar-close"
+            id="sidebarClose"
+            type="button"
+            aria-label="关闭模块列表">
+            &#x2715;
+          </button>
+        </div>
+        <div id="sidebarTagList"></div>
+      </nav>
+      <div class="main-content">
+        <div id="swagger-ui"></div>
+      </div>
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    </div>
+
+    <script src="/swagger-ui/swagger-ui-bundle.js" charset="UTF-8"></script>
+    <script
+      src="/swagger-ui/swagger-ui-standalone-preset.js"
+      charset="UTF-8"></script>
+    <script src="/swagger-ui/markdown-export.js" charset="UTF-8"></script>
+    <script>
+      (function () {
+        // 禁止浏览器自动恢复上次的滚动位置
+        if ("scrollRestoration" in history) {
+          history.scrollRestoration = "manual";
+        }
+
+        // 主题切换
+        function applyTheme(theme) {
+          document.body.setAttribute("data-theme", theme);
+          localStorage.setItem("swagger-ui-theme", theme);
+          var btn = document.getElementById("themeToggle");
+          if (btn) {
+            btn.innerHTML = theme === "dark" ? "&#x263E;" : "&#x2600;";
+            btn.title = theme === "dark" ? "切换到浅色模式" : "切换到深色模式";
+          }
+        }
+
+        var savedTheme = localStorage.getItem("swagger-ui-theme") || "dark";
+        applyTheme(savedTheme);
+
+        var themeToggleBtn = document.getElementById("themeToggle");
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener("click", function () {
+            var current = document.body.getAttribute("data-theme") || "dark";
+            applyTheme(current === "dark" ? "light" : "dark");
+          });
+        }
+
+        var currentUI = null;
+        var tabs = document.querySelectorAll(".tab");
+        var container = document.getElementById("swagger-ui");
+        var tokenInput = document.getElementById("tokenInput");
+        var exportBtn = document.getElementById("exportMd");
+        var tokenStatus = document.getElementById("tokenStatus");
+        var sidebar = document.getElementById("sidebar");
+        var sidebarTagList = document.getElementById("sidebarTagList");
+        var currentToken = "";
+        var currentMode = "external";
+        var modeSwitch = document.getElementById("modeSwitch");
+        var tokenLabel = document.getElementById("tokenLabel");
+        var servicePorts = { spring: 8081, gozero: 8082, nestjs: 8083, fastapi: 8084 };
+        var scrollTimer = null;
+        var navbar = document.querySelector(".swagger-navbar");
+        var backdrop = document.getElementById("sidebarBackdrop");
+        var menuToggle = document.getElementById("menuToggle");
+        var sidebarClose = document.getElementById("sidebarClose");
+        var verifyToggle = document.getElementById("verifyToggle");
+        var verifyPanel = document.getElementById("verifyPanel");
+        var verifyBackdrop = document.getElementById("verifyBackdrop");
+        var verifyClose = document.getElementById("verifyClose");
+        var verifyMethod = document.getElementById("verifyMethod");
+        var verifyUrl = document.getElementById("verifyUrl");
+        var verifyBody = document.getElementById("verifyBody");
+        var verifyHeaderList = document.getElementById("verifyHeaderList");
+        var verifyAddHeader = document.getElementById("verifyAddHeader");
+        var verifySend = document.getElementById("verifySend");
+        var verifyClear = document.getElementById("verifyClear");
+        var verifyResult = document.getElementById("verifyResult");
+        var verifyStatus = document.getElementById("verifyStatus");
+        var verifyRespHeaders = document.getElementById("verifyRespHeaders");
+        var verifyRespBody = document.getElementById("verifyRespBody");
+
+        // 顶部导航换行后高度会变，同步给 CSS 变量供侧边栏与内容区使用
+        function syncNavbarHeight() {
+          if (!navbar) return;
+          document.documentElement.style.setProperty(
+            "--navbar-h",
+            navbar.offsetHeight + "px",
+          );
+        }
+
+        function isMobileView() {
+          return window.matchMedia("(max-width: 768px)").matches;
+        }
+
+        // 移动端：侧边栏以抽屉形式滑出
+        function openDrawer() {
+          if (!isMobileView() || !sidebar.classList.contains("visible")) return;
+          sidebar.classList.add("mobile-open");
+          if (backdrop) backdrop.classList.add("show");
+          if (menuToggle) menuToggle.setAttribute("aria-expanded", "true");
+          document.body.classList.add("drawer-open");
+        }
+
+        function closeDrawer() {
+          sidebar.classList.remove("mobile-open");
+          if (backdrop) backdrop.classList.remove("show");
+          if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+          document.body.classList.remove("drawer-open");
+        }
+
+        syncNavbarHeight();
+        if (navbar && typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(syncNavbarHeight).observe(navbar);
+        }
+        window.addEventListener("resize", function () {
+          syncNavbarHeight();
+          if (!isMobileView()) closeDrawer();
+        });
+        if (menuToggle) menuToggle.addEventListener("click", openDrawer);
+        if (sidebarClose) sidebarClose.addEventListener("click", closeDrawer);
+        if (backdrop) backdrop.addEventListener("click", closeDrawer);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" || e.keyCode === 27) closeDrawer();
+        });
+
+        // 从 paths 中收集所有 unique tag（备用）
+        function collectTagsFromPaths(paths) {
+          var tagSet = {};
+          Object.keys(paths).forEach(function (path) {
+            var methods = paths[path];
+            Object.keys(methods).forEach(function (method) {
+              if (typeof methods[method] === "object") {
+                var opTags = methods[method].tags || [];
+                opTags.forEach(function (t) {
+                  tagSet[t] = (tagSet[t] || 0) + 1;
+                });
+              }
+            });
+          });
+          return Object.keys(tagSet).map(function (name) {
+            return { name: name, count: tagSet[name] };
+          });
+        }
+
+        // 构建侧边栏导航
+        function buildSidebar(json) {
+          sidebarTagList.innerHTML = "";
+          var tags = [];
+
+          if (json && json.paths) {
+            if (json.tags && Array.isArray(json.tags) && json.tags.length > 0) {
+              // 优先使用 spec 中的 tags（如 Spring 会在顶层包含 tags 列表）
+              tags = json.tags;
+            }
+            // 如果顶层 tags 为空或不存在，从 paths 中提取
+            if (tags.length === 0) {
+              tags = collectTagsFromPaths(json.paths);
+            }
+          }
+
+          if (tags.length === 0) {
+            sidebar.classList.remove("visible");
+            closeDrawer();
+            document.body.classList.remove("has-sidebar");
+            return;
+          }
+
+          sidebar.classList.add("visible");
+          document.body.classList.add("has-sidebar");
+          tags.forEach(function (tag) {
+            var tagName = typeof tag === "string" ? tag : tag.name;
+            if (!tagName) return;
+
+            // 计算该 tag 下的接口数量
+            var count = typeof tag === "string" ? 0 : tag.count || 0;
+            if (count === 0 && json && json.paths) {
+              // 如果 count 未提供，遍历 paths 统计
+              Object.keys(json.paths).forEach(function (path) {
+                var methods = json.paths[path];
+                Object.keys(methods).forEach(function (method) {
+                  if (typeof methods[method] === "object") {
+                    var opTags = methods[method].tags || [];
+                    opTags.forEach(function (t) {
+                      if (t === tagName) count++;
+                    });
+                  }
+                });
+              });
+            }
+
+            var btn = document.createElement("button");
+            btn.className = "tag-item";
+            btn.setAttribute("data-tag", tagName);
+
+            var indicator = document.createElement("span");
+            indicator.className = "tag-indicator";
+            btn.appendChild(indicator);
+
+            var label = document.createElement("span");
+            label.className = "tag-label";
+            label.textContent = tagName;
+            btn.appendChild(label);
+
+            if (count > 0) {
+              var badge = document.createElement("span");
+              badge.className = "tag-count";
+              badge.textContent = count;
+              btn.appendChild(badge);
+            }
+
+            btn.addEventListener("click", function () {
+              // 清除所有 active
+              document.querySelectorAll(".tag-item").forEach(function (el) {
+                el.classList.remove("active");
+              });
+              btn.classList.add("active");
+              // 移动端先收起抽屉再滚动，避免滚动被 body 的 overflow 锁住
+              closeDrawer();
+              scrollToTag(tagName);
+            });
+            sidebarTagList.appendChild(btn);
+          });
+
+          // 默认选中第一个
+          var first = sidebarTagList.querySelector(".tag-item");
+          if (first) first.classList.add("active");
+        }
+
+        // 滚动到指定 tag 区域
+        function scrollToTag(tagName) {
+          // Swagger UI 渲染后，tag 对应的元素是 .opblock-tag，其 ID 通常是 tag 名的 slug
+          // 尝试多种匹配
+          var escaped = tagName.replace(/[^\w\u4e00-\u9fff]/g, "_");
+          var el =
+            document.getElementById("operations-tag-" + escaped) ||
+            document.querySelector(
+              '.opblock-tag[data-tag="' + CSS.escape(tagName) + '"]',
+            ) ||
+            document.querySelector(
+              '.opblock-tag[id$="-' + CSS.escape(tagName) + '"]',
+            );
+
+          if (el) {
+            var top = el.getBoundingClientRect().top + window.pageYOffset - 80;
+            window.scrollTo({ top: top, behavior: "smooth" });
+          }
+        }
+
+        // 监听滚动更新侧边栏高亮
+        function setupScrollSpy() {
+          if (scrollTimer) clearInterval(scrollTimer);
+          scrollTimer = setInterval(function () {
+            var tags = document.querySelectorAll(".opblock-tag");
+            if (tags.length === 0) return;
+
+            var scrollY = window.pageYOffset + 100;
+            var currentTag = null;
+
+            tags.forEach(function (tag) {
+              var tagId = tag.id;
+              if (!tagId) return;
+              var offset = tag.offsetTop;
+              if (offset <= scrollY) {
+                currentTag = tagId;
+              }
+            });
+
+            if (currentTag) {
+              // 从 tag id 中提取 tag name
+              // operations-tag-xxx 格式
+              var tagName = currentTag.replace("operations-tag-", "");
+              document.querySelectorAll(".tag-item").forEach(function (el) {
+                var dataTag = el.getAttribute("data-tag");
+                var dataTagEscaped =
+                  dataTag ? dataTag.replace(/[^\w\u4e00-\u9fff]/g, "_") : "";
+                if (dataTagEscaped === tagName) {
+                  el.classList.add("active");
+                } else {
+                  el.classList.remove("active");
+                }
+              });
+            }
+          }, 300);
+        }
+
+        // 加载/刷新 Swagger UI
+        function loadSpec(url) {
+          window.scrollTo(0, 0);
+          container.innerHTML =
+            '<div style="padding: 40px; text-align: center; color: #666; font-size: 16px;">加载中...</div>';
+          sidebar.classList.remove("visible");
+          sidebarTagList.innerHTML = "";
+          closeDrawer();
+          document.body.classList.remove("has-sidebar");
+          syncNavbarHeight();
+
+          if (currentUI) {
+            try {
+              currentUI.destroy();
+            } catch (e) {}
+            currentUI = null;
+          }
+
+          // 规范统一经 fetchSpec 注入公共请求头声明，Swagger UI 与 Markdown 导出共用同一份定义
+          fetchSpec(url)
+            .then(function (spec) {
+              var displaySpec = spec;
+              if (currentMode === "internal") {
+                var match = /\/swagger\/([^.]+)\.json/.exec(url);
+                var service = match ? match[1] : null;
+                var port = service ? servicePorts[service] : null;
+                if (port) {
+                  displaySpec = Object.assign({}, spec, {
+                    servers: [{ url: "http://localhost:" + port }],
+                  });
+                }
+              }
+              buildSidebar(displaySpec);
+              currentUI = SwaggerUIBundle({
+                spec: displaySpec,
+                dom_id: "#swagger-ui",
+                deepLinking: true,
+                presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+                plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+                layout: "StandaloneLayout",
+                validatorUrl: null,
+                requestInterceptor: function (req) {
+                  if (currentToken) {
+                    if (currentMode === "internal") {
+                      req.headers["X-Internal-Token"] = "Bearer " + currentToken;
+                    } else {
+                      req.headers["Authorization"] = "Bearer " + currentToken;
+                    }
+                  }
+                  return req;
+                },
+                onComplete: function () {
+                  // Swagger UI 渲染完成后，绑定滚动监听
+                  setupScrollSpy();
+                  // 覆盖 deepLinking 可能触发的自动滚动，确保页面在最顶部
+                  setTimeout(function () {
+                    window.scrollTo(0, 0);
+                  }, 100);
+                },
+              });
+            })
+            .catch(function () {
+              container.innerHTML =
+                '<div style="padding: 40px; text-align: center; color: #999; font-size: 16px;">规范加载失败，请检查对应 /swagger/*.json 是否可访问</div>';
+              sidebar.classList.remove("visible");
+              closeDrawer();
+              document.body.classList.remove("has-sidebar");
+            });
+        }
+
+        // 更新 token 状态显示
+        function updateTokenStatus() {
+          if (currentToken) {
+            tokenStatus.className = "token-status set";
+          } else {
+            tokenStatus.className = "token-status empty";
+          }
+        }
+
+        // 切换外部/内部模式，更新标签并重新加载当前规范
+        if (modeSwitch) {
+          Array.prototype.forEach.call(modeSwitch.querySelectorAll("button"), function (btn) {
+            btn.addEventListener("click", function () {
+              var mode = btn.getAttribute("data-mode");
+              if (mode === currentMode) return;
+              currentMode = mode;
+              Array.prototype.forEach.call(modeSwitch.querySelectorAll("button"), function (item) {
+                item.classList.toggle("active", item === btn);
+              });
+              if (tokenLabel) {
+                tokenLabel.textContent = mode === "internal" ? "内部令牌" : "网关 Token";
+              }
+              var activeTab = document.querySelector(".tab.active");
+              if (activeTab) {
+                loadSpec(activeTab.getAttribute("data-url"));
+              }
+            });
+          });
+        }
+
+        // Token 输入完成（回车键触发）
+        tokenInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.keyCode === 13) {
+            currentToken = tokenInput.value.trim();
+            updateTokenStatus();
+
+            // 如果有当前 UI，重新加载让它带上新 token
+            var activeTab = document.querySelector(".tab.active");
+            if (activeTab) {
+              loadSpec(activeTab.getAttribute("data-url"));
+            }
+          }
+        });
+
+        // 点击 Tab 切换
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) {
+              t.classList.remove("active");
+            });
+            tab.classList.add("active");
+            loadSpec(tab.getAttribute("data-url"));
+          });
+        });
+
+        // ============== 令牌校验面板 ==============
+        function openVerifyPanel() {
+          verifyPanel.classList.add("open");
+          verifyBackdrop.classList.add("show");
+          if (!verifyHeaderList.children.length) {
+            addVerifyHeader("Authorization", currentToken ? "Bearer " + currentToken : "");
+          }
+        }
+
+        function closeVerifyPanel() {
+          verifyPanel.classList.remove("open");
+          verifyBackdrop.classList.remove("show");
+        }
+
+        function addVerifyHeader(name, value) {
+          var row = document.createElement("div");
+          row.className = "verify-header-row";
+
+          var nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.placeholder = "请求头名称";
+          nameInput.value = name || "";
+          nameInput.setAttribute("aria-label", "请求头名称");
+
+          var valueInput = document.createElement("input");
+          valueInput.type = "text";
+          valueInput.placeholder = "请求头值";
+          valueInput.value = value || "";
+          valueInput.setAttribute("aria-label", "请求头值");
+
+          var removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "verify-header-remove";
+          removeBtn.title = "删除该请求头";
+          removeBtn.textContent = "×";
+          removeBtn.addEventListener("click", function () {
+            verifyHeaderList.removeChild(row);
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(valueInput);
+          row.appendChild(removeBtn);
+          verifyHeaderList.appendChild(row);
+          nameInput.focus();
+        }
+
+        function collectVerifyHeaders() {
+          var headers = {};
+          Array.prototype.forEach.call(verifyHeaderList.children, function (row) {
+            var inputs = row.querySelectorAll("input");
+            var name = inputs[0] ? inputs[0].value.trim() : "";
+            var value = inputs[1] ? inputs[1].value : "";
+            if (name) {
+              headers[name] = value;
+            }
+          });
+          return headers;
+        }
+
+        var verifyPresets = {
+          "gateway-token": function () {
+            verifyMethod.value = "GET";
+            verifyUrl.value = "/test/spring";
+            verifyBody.value = "";
+            verifyHeaderList.innerHTML = "";
+            addVerifyHeader("Authorization", currentToken ? "Bearer " + currentToken : "");
+          },
+          "internal-token": function () {
+            verifyMethod.value = "POST";
+            verifyUrl.value = "http://localhost:8081/users/batch";
+            verifyBody.value = '{"ids":[1]}';
+            verifyHeaderList.innerHTML = "";
+            addVerifyHeader("X-Internal-Token", currentToken ? "Bearer " + currentToken : "Bearer ");
+          },
+          health: function () {
+            verifyMethod.value = "GET";
+            verifyUrl.value = "/healthz";
+            verifyBody.value = "";
+            verifyHeaderList.innerHTML = "";
+          },
+        };
+
+        function renderVerifyResult(statusClass, statusText, headersText, bodyText) {
+          verifyResult.style.display = "block";
+          verifyStatus.className = "verify-result-status " + statusClass;
+          verifyStatus.textContent = statusText;
+          verifyRespHeaders.textContent = headersText || "（无）";
+          verifyRespBody.textContent = bodyText || "（空）";
+        }
+
+        function sendVerifyRequest() {
+          var url = verifyUrl.value.trim();
+          if (!url) {
+            renderVerifyResult("err", "请求地址不能为空", "", "");
+            return;
+          }
+          var method = verifyMethod.value;
+          var headers = collectVerifyHeaders();
+          var bodyText = verifyBody.value;
+
+          var options = { method: method, headers: headers };
+          if (bodyText.trim()) {
+            options.body = bodyText;
+            if (!Object.keys(headers).some(function (key) {
+              return key.toLowerCase() === "content-type";
+            })) {
+              headers["Content-Type"] = "application/json";
+            }
+          }
+
+          verifySend.disabled = true;
+          verifySend.textContent = "校验中...";
+          var controller =
+            typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = controller
+            ? setTimeout(function () { controller.abort(); }, 20000)
+            : null;
+          if (controller) options.signal = controller.signal;
+
+          fetch(url, options)
+            .then(function (res) {
+              if (timer) clearTimeout(timer);
+              var headersText = "";
+              if (res.headers && typeof res.headers.forEach === "function") {
+                res.headers.forEach(function (value, name) {
+                  headersText += name + ": " + value + "\n";
+                });
+              }
+              return res.text().then(function (text) {
+                var statusText = "HTTP " + res.status + " " + (res.statusText || "");
+                if (res.status >= 200 && res.status < 300) {
+                  renderVerifyResult("ok", "校验通过 · " + statusText, headersText, text);
+                } else if (res.status === 401 || res.status === 403) {
+                  renderVerifyResult("warn", "令牌无效或缺失 · " + statusText, headersText, text);
+                } else {
+                  renderVerifyResult("warn", "请求已响应 · " + statusText, headersText, text);
+                }
+              });
+            })
+            .catch(function (error) {
+              if (timer) clearTimeout(timer);
+              var message = error && error.name === "AbortError"
+                ? "请求超时（20s）"
+                : error && error.message ? error.message : String(error);
+              renderVerifyResult("err", "请求失败 · " + message, "", "");
+            })
+            .then(function () {
+              verifySend.disabled = false;
+              verifySend.textContent = "发送校验";
+            });
+        }
+
+        verifyToggle.addEventListener("click", openVerifyPanel);
+        verifyClose.addEventListener("click", closeVerifyPanel);
+        verifyBackdrop.addEventListener("click", closeVerifyPanel);
+        verifyAddHeader.addEventListener("click", function () { addVerifyHeader("", ""); });
+        verifySend.addEventListener("click", sendVerifyRequest);
+        verifyClear.addEventListener("click", function () {
+          verifyResult.style.display = "none";
+          verifyStatus.textContent = "";
+          verifyRespHeaders.textContent = "";
+          verifyRespBody.textContent = "";
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".verify-preset"), function (preset) {
+          preset.addEventListener("click", function () {
+            var handler = verifyPresets[preset.getAttribute("data-preset")];
+            if (handler) handler();
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if ((e.key === "Escape" || e.keyCode === 27) && verifyPanel.classList.contains("open")) {
+            closeVerifyPanel();
+          }
+        });
+
+        // ============== Markdown 导出 ==============
+        // 规范来源就是各 Tab 上声明的 Swagger 地址，导出内容随服务实时变化，不读取任何预生成文件
+        function downloadMarkdown(content) {
+          var blob = new Blob([content], {
+            type: "text/markdown;charset=utf-8",
+          });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = window.SwaggerMarkdownExport.fileName();
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 0);
+        }
+
+        // 单个规范请求：带 20 秒超时与一次重试，避免上游瞬时抖动让整份文档缺一个服务
+        function fetchSpec(url) {
+            var maxAttempt = 2;
+            var attempt = 0;
+
+            function request() {
+              attempt += 1;
+
+              var controller =
+                typeof AbortController !== "undefined"
+                  ? new AbortController()
+                  : null;
+              var timer = controller
+                ? setTimeout(function () {
+                    controller.abort();
+                  }, 20000)
+                : null;
+
+              function clearTimer() {
+                if (timer) {
+                  clearTimeout(timer);
+                }
+              }
+
+              return fetch(
+                url,
+                controller ? { signal: controller.signal } : undefined,
+              )
+                .then(function (res) {
+                  if (!res.ok) {
+                    throw new Error("HTTP " + res.status);
+                  }
+                  return res.json();
+                })
+                .then(
+                  function (spec) {
+                    clearTimer();
+                    // 展示层注入公共请求头声明，仓库产物与 Apifox 全局参数保持原样
+                    return window.SwaggerMarkdownExport
+                      ? window.SwaggerMarkdownExport.injectSecurity(spec)
+                      : spec;
+                  },
+                  function (error) {
+                    clearTimer();
+                    // 超时与网络错误都值得重试一次，第二次仍失败则抛给上层汇总
+                    if (attempt < maxAttempt) {
+                      return new Promise(function (resolve) {
+                        setTimeout(resolve, 800);
+                      }).then(request);
+                    }
+                    if (error && error.name === "AbortError") {
+                      throw new Error("请求超时（20s）");
+                    }
+                    throw error;
+                  },
+                );
+            }
+
+            return request();
+        }
+
+        exportBtn.addEventListener("click", function () {
+          if (!window.SwaggerMarkdownExport) {
+            window.alert(
+              "导出脚本未加载，请检查 /swagger-ui/markdown-export.js 是否可访问",
+            );
+            return;
+          }
+
+          var services = Array.prototype.map.call(tabs, function (tab) {
+            return {
+              name: tab.getAttribute("data-name") || "未知服务",
+              url: tab.getAttribute("data-url"),
+            };
+          });
+
+          var label = exportBtn.textContent;
+          exportBtn.disabled = true;
+          exportBtn.textContent = "导出中...";
+
+          Promise.all(
+            services.map(function (service) {
+              return fetchSpec(service.url)
+                .then(function (spec) {
+                  return { name: service.name, spec: spec };
+                })
+                .catch(function (error) {
+                  return { name: service.name, error: error };
+                });
+            }),
+          )
+            .then(function (results) {
+              var loaded = results.filter(function (item) {
+                return item.spec;
+              });
+              if (!loaded.length) {
+                throw new Error("所有服务的 OpenAPI 规范都未取到");
+              }
+              downloadMarkdown(window.SwaggerMarkdownExport.build(loaded));
+
+              var failed = results.filter(function (item) {
+                return !item.spec;
+              });
+              if (failed.length) {
+                window.alert(
+                  "以下服务规范获取失败，已跳过（已重试一次）：\n" +
+                    failed
+                      .map(function (item) {
+                        var reason =
+                          item.error && item.error.message
+                            ? item.error.message
+                            : item.error;
+                        return "· " + item.name + "：" + reason;
+                      })
+                      .join("\n") +
+                    "\n\n可直接访问对应的 /swagger/<服务>.json 排查，服务恢复后重试即可。",
+                );
+              }
+            })
+            .catch(function (error) {
+              window.alert(
+                "导出失败：" + (error && error.message ? error.message : error),
+              );
+            })
+            .then(function () {
+              exportBtn.disabled = false;
+              exportBtn.textContent = label;
+            });
+        });
+
+        // 自动加载默认激活的 Tab
+        var defaultTab = document.querySelector(".tab.active");
+        if (defaultTab) {
+          loadSpec(defaultTab.getAttribute("data-url"));
+        }
+      })();
+    </script>
+  </body>
+</html>

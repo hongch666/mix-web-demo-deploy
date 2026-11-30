@@ -1,0 +1,465 @@
+x-no-proxy: &no-proxy-env
+  NO_PROXY: "localhost,127.0.0.1,::1,nacos,mysql,redis,mq,es,mongodb,pgvector-db,clickhouse,loki,promtail,grafana,prometheus,otel-collector,tempo,spring,gozero,nestjs,fastapi,gateway,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  no_proxy: "localhost,127.0.0.1,::1,nacos,mysql,redis,mq,es,mongodb,pgvector-db,clickhouse,loki,promtail,grafana,prometheus,otel-collector,tempo,spring,gozero,nestjs,fastapi,gateway,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+services:
+  tempo:
+    image: grafana/tempo:2.6.0
+    container_name: mix-tempo
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./observability/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    networks:
+      - hcsy
+    expose:
+      - "3200"
+      - "4317"
+      - "4318"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.112.0
+    container_name: mix-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yaml"]
+    environment:
+      <<: *no-proxy-env
+    depends_on:
+      - tempo
+    volumes:
+      - ./observability/otel-collector/otel-collector.yaml:/etc/otel/config.yaml:ro
+    networks:
+      - hcsy
+    expose:
+      - "4317"
+      - "4318"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      [
+        "--config.file=/etc/prometheus/prometheus.yml",
+        "--storage.tsdb.path=/prometheus",
+        # 指标保留期显式声明（默认 15d），数据落卷 prometheus-data，重启不丢
+        "--storage.tsdb.retention.time=30d",
+      ]
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    networks:
+      - hcsy
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-Y",
+          "off",
+          "-q",
+          "-O",
+          "-",
+          "http://127.0.0.1:9090/-/ready",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  loki-data-init:
+    image: grafana/loki:3.0.0
+    user: "0:0"
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "mkdir -p /tmp/loki && chown -R 10001:10001 /tmp/loki"]
+    volumes:
+      - loki-data:/tmp/loki
+    networks:
+      - hcsy
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: loki
+    restart: unless-stopped
+    # 日志数据落在卷 loki-data 上，重启与重新部署都保留历史日志；
+    # 过期数据由 observability/loki/loki.yaml 的 compactor retention_period 回收，不再靠启动时清空目录
+    command: ["-config.file=/etc/loki/config.yaml"]
+    environment:
+      <<: *no-proxy-env
+    depends_on:
+      loki-data-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./observability/loki/loki.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/tmp/loki
+    networks:
+      - hcsy
+    ports:
+      - "3100:3100"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O - http://localhost:3100/ready | grep -q ready",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # 启动前预置采集位点到「当前文件末尾」：
+  # promtail 自身保存的位点在本环境多次重启后未被加载（每次都从 offset 0 重读历史文件），
+  # 这里在它启动前直接把每个日志文件的字节数写成位点，避免历史日志被重复灌入 Loki
+  promtail-positions-init:
+    image: grafana/promtail:2.9.7
+    container_name: promtail-positions-init
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /tmp/positions
+        tmp=/tmp/positions/positions.yaml.tmp
+        printf 'positions:\n' > "$$tmp"
+        for f in /app/logs/*/app_*.log /app/logs/gateway/*.log; do
+          [ -f "$$f" ] || continue
+          size=$$(wc -c < "$$f")
+          printf '  %s: "%s"\n' "$$f" "$$size" >> "$$tmp"
+        done
+        mv "$$tmp" /tmp/positions/positions.yaml
+        echo "positions seeded: $$(grep -c 'app_\|gateway' /tmp/positions/positions.yaml) files"
+    volumes:
+      - ./logs:/app/logs:ro
+      - promtail-data:/tmp/positions
+    networks:
+      - hcsy
+    restart: "no"
+
+  promtail:
+    image: grafana/promtail:2.9.7
+    container_name: promtail
+    restart: unless-stopped
+    command: ["-config.file=/etc/promtail/config.yaml"]
+    environment:
+      <<: *no-proxy-env
+    depends_on:
+      loki:
+        condition: service_healthy
+      promtail-positions-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./observability/promtail/promtail.yaml:/etc/promtail/config.yaml:ro
+      - ./logs:/app/logs:ro
+      - promtail-data:/tmp/positions
+    networks:
+      - hcsy
+    healthcheck:
+      test: ["CMD-SHELL", "test -r /etc/promtail/config.yaml"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      loki:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+    environment:
+      <<: *no-proxy-env
+      # 关闭匿名访问，改用账密登录；默认账号密码仅为占位，首次登录后请及时修改
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - hcsy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O - http://localhost:3000/api/health | grep -q ok",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  gateway-log-init:
+    image: apache/apisix:3.11.0-debian
+    user: "0:0"
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "chown -R 636:636 /logs"]
+    volumes:
+      - ./logs/gateway:/logs
+
+  # 修正业务服务日志目录属主，避免容器以 root/内置用户创建日志文件后，宿主机开发模式（./mix dev seq）因无写权限导致 FileNotFoundException，宿主 uid/gid 与宿主机不一致时，通过环境变量 HOST_UID / HOST_GID 覆盖
+  logs-owner-init:
+    image: alpine:3.20
+    user: "0:0"
+    entrypoint: ["/bin/sh"]
+    command:
+      - "-c"
+      - "mkdir -p /logs/spring /logs/gozero /logs/nestjs /logs/fastapi && chown -R ${HOST_UID:-1000}:${HOST_GID:-1000} /logs/spring /logs/gozero /logs/nestjs /logs/fastapi"
+    volumes:
+      - ./logs:/logs
+
+  gateway:
+    image: apache/apisix:3.11.0-debian
+    container_name: mix-gateway
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/apisix/scripts/render-config.sh"]
+    environment:
+      APISIX_OTEL_ENABLED: "true"
+    depends_on:
+      gateway-log-init:
+        condition: service_completed_successfully
+      otel-collector:
+        condition: service_started
+      # forward-auth 固定转发到 spring，四个服务未就绪时网关会把业务请求全部打成 502 并刷 connection refused
+      spring:
+        condition: service_healthy
+      gozero:
+        condition: service_healthy
+      nestjs:
+        condition: service_healthy
+      fastapi:
+        condition: service_healthy
+    ports:
+      - "8080:9080"
+    expose:
+      - "9091"
+    volumes:
+      - ./gateway/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./gateway/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml.template:ro
+      - ./gateway/apisix/render-config.sh:/usr/local/apisix/scripts/render-config.sh:ro
+      - ./gateway/swagger-ui:/usr/local/apisix/html/swagger-ui:ro
+      - ./logs/gateway:/usr/local/apisix/logs
+    networks:
+      - hcsy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "test -s /usr/local/apisix/logs/nginx.pid && kill -0 $(cat /usr/local/apisix/logs/nginx.pid)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # 业务服务镜像引用支持远程仓库前缀：DOCKER_IMAGE_PREFIX（已写入实际值，修改请直接编辑本文件）
+  # 镜像 tag 支持 DOCKER_IMAGE_TAG 覆盖，默认 latest；CI/CD 按短 sha 部署与回滚依赖该变量
+  # 未配置时镜像名为本地构建名 mix-<service>:latest；配置后为 <前缀>mix-<service>:<tag>
+  # Compose 默认 pull_policy: missing：本地已有同名镜像直接使用，缺失才从远程仓库拉取
+  # 配合构建脚本给本地构建镜像补打同名标签，实现「本地构建优先，远程镜像兜底」
+  spring:
+    image: ghcr.io/hongch666/mix-web-demo/mix-spring:${DOCKER_IMAGE_TAG_SPRING:-${DOCKER_IMAGE_TAG:-latest}}
+    container_name: mix-spring
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      logs-owner-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./spring.env.docker
+    # 业务服务不映射宿主机端口，容器间调用经 Nacos 服务发现与 hcsy 网络直连
+    # 对外入口只有 gateway 的 8080，宿主机直连调试改用 docker exec 或 override 文件
+    # Nacos、数据库、日志与 OTel 配置统一由 ./spring.env.docker 提供
+    environment:
+      <<: *no-proxy-env
+      HOME: /tmp
+      TZ: Asia/Shanghai
+      # 覆盖镜像默认 JAVA_OPTS：关闭 JMX 并限制 JIT 只编译到 C1，容器冷启动更快，代价是长跑吞吐略降
+      JAVA_OPTS: "-Xms512m -Xmx1024m -XX:+UseG1GC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    volumes:
+      - ./logs/spring:/app/logs/spring
+      - ./static/pic:/app/static/pic
+      - ./static/excel:/app/static/excel
+      - ./static/upload:/app/static/upload
+    networks:
+      - hcsy
+    expose:
+      - "9101"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1.5G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/test/spring"]
+      # 探测间隔压到 10s，spring 一就绪网关就能在同一次 compose up 内接着启动
+      # retries 9 让失败容忍窗口与原来的 30s×3 相当，慢启动不会被误判 unhealthy 而卡住网关
+      interval: 10s
+      timeout: 10s
+      retries: 9
+      start_period: 60s
+
+  gozero:
+    image: ghcr.io/hongch666/mix-web-demo/mix-gozero:${DOCKER_IMAGE_TAG_GOZERO:-${DOCKER_IMAGE_TAG:-latest}}
+    container_name: mix-gozero
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      logs-owner-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./gozero.env.docker
+    # 服务发现、数据库、日志与 OTel 配置统一由 ./gozero.env.docker 提供
+    environment:
+      <<: *no-proxy-env
+      HOME: /tmp
+      TZ: Asia/Shanghai
+    volumes:
+      - ./logs/gozero:/app/logs/gozero
+      - ./static/pic:/app/static/pic
+      - ./static/excel:/app/static/excel
+      - ./static/upload:/app/static/upload
+    networks:
+      - hcsy
+    expose:
+      - "9102"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/test/gozero"]
+      # 探测间隔压到 10s，服务一就绪网关就能接着启动
+      # retries 9 让失败容忍窗口与原来的 30s×3 相当，慢启动不会被误判 unhealthy 而卡住网关
+      interval: 10s
+      timeout: 10s
+      retries: 9
+      start_period: 30s
+
+  nestjs:
+    image: ghcr.io/hongch666/mix-web-demo/mix-nestjs:${DOCKER_IMAGE_TAG_NESTJS:-${DOCKER_IMAGE_TAG:-latest}}
+    container_name: mix-nestjs
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      logs-owner-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./nestjs.env.docker
+    # 服务发现、数据库、日志、文件目录与 OTel 配置统一由 ./nestjs.env.docker 提供
+    environment:
+      <<: *no-proxy-env
+      HOME: /tmp
+      TZ: Asia/Shanghai
+    volumes:
+      - ./logs/nestjs:/app/logs/nestjs
+      - ./static/pic:/app/static/pic
+      - ./static/excel:/app/static/excel
+      - ./static/upload:/app/static/upload
+      - ./static/word:/app/static/word
+    networks:
+      - hcsy
+    expose:
+      - "9103"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/test/nestjs"]
+      # 探测间隔压到 10s，服务一就绪网关就能接着启动
+      # retries 9 让失败容忍窗口与原来的 30s×3 相当，慢启动不会被误判 unhealthy 而卡住网关
+      interval: 10s
+      timeout: 10s
+      retries: 9
+      start_period: 40s
+
+  fastapi:
+    image: ghcr.io/hongch666/mix-web-demo/mix-fastapi:${DOCKER_IMAGE_TAG_FASTAPI:-${DOCKER_IMAGE_TAG:-latest}}
+    container_name: mix-fastapi
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      logs-owner-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./fastapi.env.docker
+    # 服务发现、数据库、日志与 OTel 配置统一由 ./fastapi.env.docker 提供
+    environment:
+      <<: *no-proxy-env
+      HOME: /tmp
+      TZ: Asia/Shanghai
+    volumes:
+      - ./logs/fastapi:/app/logs/fastapi
+      - ./static/pic:/app/static/pic
+      - ./static/excel:/app/static/excel
+      - ./static/upload:/app/static/upload
+    networks:
+      - hcsy
+    expose:
+      - "9104"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1.5G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8084/test/fastapi', timeout=5)",
+        ]
+      # 探测间隔压到 10s，服务一就绪网关就能接着启动
+      # retries 9 让失败容忍窗口与原来的 30s×3 相当，慢启动不会被误判 unhealthy 而卡住网关
+      interval: 10s
+      timeout: 10s
+      retries: 9
+      start_period: 60s
+
+networks:
+  hcsy:
+    external: true
+
+volumes:
+  loki-data:
+  promtail-data:
+  grafana-data:
+  tempo-data:
+  prometheus-data:
