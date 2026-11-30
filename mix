@@ -42,7 +42,7 @@ COMMAND="$1"
 
 # 四个服务的 env 文件平时不存在，compose 的任意子命令都要求它存在，执行前先按需导出
 ensure_config() {
-    [ -x "$NACOS_CONFIG_SCRIPT" ] || return 0
+    [ -f "$NACOS_CONFIG_SCRIPT" ] || return 0
     bash "$NACOS_CONFIG_SCRIPT" ensure || exit 1
 }
 
@@ -92,7 +92,7 @@ case "$COMMAND" in
         esac
         ;;
     config)
-        if [ ! -x "$NACOS_CONFIG_SCRIPT" ]; then
+        if [ ! -f "$NACOS_CONFIG_SCRIPT" ]; then
             echo "Error: 缺少 $NACOS_CONFIG_SCRIPT"
             exit 1
         fi

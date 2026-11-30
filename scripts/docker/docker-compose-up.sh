@@ -23,7 +23,7 @@ cd "$WORKDIR"
 # 源码仓库执行时没有 deploy-manifest.txt，此段整体不生效，开发用的本地 env 文件不受影响
 NACOS_CONFIG_SCRIPT="$WORKDIR/scripts/deploy/nacos-config.sh"
 NACOS_CONFIG_ACTIVE=false
-if [ -f "$WORKDIR/deploy-manifest.txt" ] && [ -x "$NACOS_CONFIG_SCRIPT" ] \
+if [ -f "$WORKDIR/deploy-manifest.txt" ] && [ -f "$NACOS_CONFIG_SCRIPT" ] \
     && [ "${NACOS_CONFIG_ENABLED:-true}" != "false" ]; then
     NACOS_CONFIG_ACTIVE=true
 fi
@@ -56,9 +56,11 @@ for d in gateway spring gozero nestjs fastapi; do
 done
 
 # 预创建静态目录，word 目录存放 Word 模板与导出产物
+# 目录可能已由容器内用户创建，宿主机无权限修改时只告警，不能让整条启动链路退出
 for d in pic excel upload word; do
     mkdir -p "$WORKDIR/static/$d"
-    chmod -R 777 "$WORKDIR/static/$d"
+    chmod -R 777 "$WORKDIR/static/$d" 2>/dev/null || \
+        echo "警告：无法修改静态目录权限，将由容器初始化步骤处理: $WORKDIR/static/$d"
 done
 
 # 远程镜像前缀：未在环境中配置时读取根目录 .env 的 DOCKER_IMAGE_PREFIX
