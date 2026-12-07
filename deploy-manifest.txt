@@ -1,7 +1,7 @@
 # 由 mix skeleton 生成，部署机读取本文件决定拉取的镜像与需要重启的配置组件
-source_commit=fe4498fb84a95f9429f61b079a44084454721cdc
-image_tag=fe4498f
-changed_services=gozero spring
-changed_config=gateway
-generated_at=2026-12-07T14:36:24Z
+source_commit=acf470c0d317301d84c8e4803b38b0fbc4c178e2
+image_tag=acf470c
+changed_services=
+changed_config=
+generated_at=2026-12-07T15:18:24Z
 generator=mix skeleton
