@@ -1,7 +1,7 @@
 # 由 mix skeleton 生成，部署机读取本文件决定拉取的镜像与需要重启的配置组件
-source_commit=0e2db4093f93ef2bc43c0bdbb5fa777e5474a8d0
-image_tag=0e2db40
-changed_services=fastapi
+source_commit=23c41adee744a574ce429ceffc87e31edb722c3a
+image_tag=23c41ad
+changed_services=fastapi spring
 changed_config=
-generated_at=2026-12-15T14:51:25Z
+generated_at=2026-12-16T07:20:43Z
 generator=mix skeleton
