@@ -1,7 +1,7 @@
 # 由 mix skeleton 生成，部署机读取本文件决定拉取的镜像与需要重启的配置组件
-source_commit=4550887329ea1f8e2bc4949ff8707e45d5fab113
-image_tag=4550887
+source_commit=1a1018ee07b9eacc00e6ce2952a275a96f400ae3
+image_tag=1a1018e
 changed_services=spring
-changed_config=
-generated_at=2026-12-16T14:39:26Z
+changed_config=observability
+generated_at=2026-12-16T15:01:30Z
 generator=mix skeleton
