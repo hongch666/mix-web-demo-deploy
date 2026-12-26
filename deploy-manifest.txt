@@ -1,7 +1,7 @@
 # 由 mix skeleton 生成，部署机读取本文件决定拉取的镜像与需要重启的配置组件
-source_commit=6473b50632953f8e99ff1164bf18228274e0a12d
-image_tag=6473b50
+source_commit=84b9bc58e92fbd66a69c5691d1cebba457d3eb9e
+image_tag=84b9bc5
 changed_services=
 changed_config=gateway
-generated_at=2026-12-26T16:05:39Z
+generated_at=2026-12-26T16:22:35Z
 generator=mix skeleton
