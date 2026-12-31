@@ -1,7 +1,7 @@
 # 由 mix skeleton 生成，部署机读取本文件决定拉取的镜像与需要重启的配置组件
-source_commit=8f462b3a46e9cdbb233444666a6f42b6a5280dc4
-image_tag=8f462b3
-changed_services=fastapi gozero nestjs
-changed_config=
-generated_at=2026-12-31T16:28:09Z
+source_commit=92df89ec026b05d141ba4b3efac2d4154c2ea863
+image_tag=92df89e
+changed_services=
+changed_config=gateway
+generated_at=2026-12-31T16:42:37Z
 generator=mix skeleton
